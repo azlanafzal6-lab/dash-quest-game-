@@ -2,19 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Dash Quest</title>
 <style>
-:root{--cyan:#48e5ff;--pink:#ff58c8;--gold:#ffd166;--panel:rgba(8,18,45,.88)}
+:root{--cyan:#48e5ff;--pink:#ff58c8;--gold:#ffd166;--panel:rgba(8,18,45,.92)}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#183d70,#080d20 65%);color:#f4f8ff;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:18px}
 .app{width:min(1100px,100%);display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px}
 .game-card,.side{background:var(--panel);border:1px solid rgba(115,207,255,.25);border-radius:18px;box-shadow:0 18px 50px #0008;overflow:hidden}
-.top{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid #ffffff18}
-.logo{font-weight:900;letter-spacing:2px;font-size:22px}.logo span{color:var(--cyan)}
-.stats{display:flex;gap:16px;font-weight:bold;font-size:14px}.stats b{color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid #ffffff18;gap:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:22px;white-space:nowrap}.logo span{color:var(--cyan)}
+.stats{display:flex;gap:16px;font-weight:bold;font-size:14px;white-space:nowrap}.stats b{color:var(--gold)}
 .stage{position:relative;padding:12px}
-canvas{display:block;width:100%;height:auto;aspect-ratio:800/420;border-radius:12px;background:#101c3a}
+canvas{display:block;width:100%;height:auto;aspect-ratio:800/420;border-radius:12px;background:#101c3a;touch-action:manipulation}
 .overlay{position:absolute;inset:12px;display:flex;align-items:center;justify-content:center;background:#050b1dcc;border-radius:12px;text-align:center;padding:20px}
 .overlay.hidden{display:none}
 .menu-box{max-width:440px;width:100%}
@@ -24,7 +24,7 @@ button,select{border:0;border-radius:10px;padding:11px 15px;font-weight:bold;fon
 button{background:linear-gradient(120deg,#35d7f4,#6b8cff);color:#071329;cursor:pointer;margin:4px}
 button:hover{filter:brightness(1.12);transform:translateY(-1px)}
 button.secondary{background:#24385f;color:#edf5ff;border:1px solid #55709c}
-.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;padding:0 8px}
 .side{padding:18px}
 .side h2{font-size:16px;color:var(--cyan);margin:4px 0 12px}
 .side p,.side li{font-size:13px;color:#c9d7ed;line-height:1.55}
@@ -33,12 +33,56 @@ select{width:100%;background:#17294c;color:white;border:1px solid #526b91;margin
 hr{border:0;border-top:1px solid #ffffff20;margin:17px 0}
 #history{padding-left:18px;max-height:130px;overflow:auto}
 .hint{font-size:12px;color:#93a9c9;text-align:center;padding:0 12px 14px}
-@media(max-width:760px){.app{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}.side hr{display:none}.stats{gap:8px;font-size:12px}}
+#fullscreenBtn{background:#24385f;color:#edf5ff;border:1px solid #55709c}
+
+.game-card.fullscreen-fallback{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;background:#080d20!important;overflow:hidden!important}
+.game-card.fullscreen-fallback .top{padding:7px 10px;flex-shrink:0}
+.game-card.fullscreen-fallback .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:5px}
+.game-card.fullscreen-fallback canvas{width:100%;height:100%;max-height:100%;aspect-ratio:auto;object-fit:contain}
+.game-card.fullscreen-fallback .overlay{inset:5px}
+.game-card.fullscreen-fallback .side,.game-card.fullscreen-fallback .hint{display:none!important}
+.game-card.fullscreen-fallback .controls{flex-shrink:0;margin:3px 0;padding:0 4px;gap:3px}
+.game-card.fullscreen-fallback .controls button{font-size:12px;padding:7px 8px;margin:2px}
+body.fullscreen-active{overflow:hidden!important;padding:0!important}
+@media(max-width:760px){
+ body{padding:8px;align-items:flex-start}
+ .app{grid-template-columns:1fr;gap:10px}
+ .game-card,.side{border-radius:14px}
+ .top{padding:11px 10px;flex-wrap:wrap}
+ .logo{font-size:19px}
+ .stats{gap:9px;font-size:11px}
+ .stage{padding:8px}
+ .overlay{inset:8px;padding:10px}
+ .sub{margin-bottom:12px;font-size:14px}
+ button{padding:10px 11px;font-size:12px}
+ .controls{gap:4px;margin-top:7px}
+ .controls button{margin:2px;padding:9px 10px}
+ .side{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+ .side hr{display:none}
+ .side h2{font-size:14px}
+ .side p,.side li{font-size:12px}
+ .hint{font-size:11px;padding-bottom:10px}
+}
+@media(max-width:420px){
+ .stats{width:100%;justify-content:space-between}
+ .side{grid-template-columns:1fr}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body{padding:4px}
+ .app{width:100%;grid-template-columns:minmax(0,1fr)}
+ .side{display:none}
+ .game-card{width:100%}
+ .top{padding:5px 10px}
+ .stage{padding:4px}
+ .controls{margin:2px 0}
+ .controls button{padding:6px 9px;margin:1px}
+ .hint{display:none}
+}
 </style>
 </head>
 <body>
 <div class="app">
-  <main class="game-card">
+  <main class="game-card" id="gameCard">
     <div class="top">
       <div class="logo">DASH <span>QUEST</span></div>
       <div class="stats"><div>SCORE <b id="score">0</b></div><div>COINS <b id="coins">0</b></div><div>LEVEL <b id="level">1</b></div></div>
@@ -61,6 +105,7 @@ hr{border:0;border-top:1px solid #ffffff20;margin:17px 0}
       <button id="pauseBtn" class="secondary">PAUSE</button>
       <button id="restartBtn" class="secondary">RESTART</button>
       <button id="soundBtn" class="secondary">SOUND: ON</button>
+      <button id="fullscreenBtn">FULL SCREEN</button>
       <button id="homeBtn" class="secondary">MAIN MENU</button>
     </div>
     <div class="hint">Press SPACE or ↑ to jump • On a phone/tablet, tap the game area</div>
@@ -90,14 +135,14 @@ hr{border:0;border-top:1px solid #ffffff20;margin:17px 0}
 const $ = id => document.getElementById(id);
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
+const gameCard = $('gameCard');
+const fullscreenBtn = $('fullscreenBtn');
 if (!ctx) { $('overlayTitle').textContent = 'Canvas is not supported'; return; }
-
 const W=canvas.width,H=canvas.height, groundY=350;
 let running=false, paused=false, gameOver=false, score=0, coinCount=0, level=1, speed=5, frame=0;
 let player={x:105,y:groundY-42,w:34,h:42,vy:0,onGround:true};
 let obstacles=[], coins=[], soundOn=true, audioCtx=null, raf=0;
 let lastTime=0, spawnTimer=0, coinTimer=0;
-
 function getHistory(){try{return JSON.parse(localStorage.getItem('dashQuestHistory')||'[]')}catch(e){return []}}
 function saveHistory(){const h=getHistory();h.unshift({score:Math.floor(score),coins:coinCount,date:new Date().toLocaleDateString()});localStorage.setItem('dashQuestHistory',JSON.stringify(h.slice(0,8)));renderHistory()}
 function renderHistory(){
@@ -114,11 +159,12 @@ function beep(freq,duration=0.08){
 function showOverlay(title, message, buttons){
  $('overlayTitle').textContent=title;$('overlayText').textContent=message;
  const wrap=$('menuButtons');wrap.innerHTML='';
- buttons.forEach(b=>{const btn=document.createElement('button');btn.textContent=b.label;if(b.secondary)btn.className='secondary';btn.addEventListener('click',b.action);wrap.appendChild(btn)});
+ buttons.forEach(b=>{const btn=document.createElement('button');btn.type='button';btn.textContent=b.label;if(b.secondary)btn.className='secondary';btn.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();b.action();};wrap.appendChild(btn)});
  $('overlay').classList.remove('hidden');
 }
 function hideOverlay(){$('overlay').classList.add('hidden')}
 function resetGame(){
+ if(raf)cancelAnimationFrame(raf);
  score=0;coinCount=0;level=1;speed=5;frame=0;spawnTimer=0;coinTimer=0;
  player={x:105,y:groundY-42,w:34,h:42,vy:0,onGround:true};obstacles=[];coins=[];
  gameOver=false;paused=false;running=true;lastTime=0;updateStats();hideOverlay();
@@ -174,11 +220,18 @@ function loop(t){
  for(let i=coins.length-1;i>=0;i--){const c=coins[i];if(overlap(player,{x:c.x-9,y:c.y-9,w:18,h:18})){coins.splice(i,1);coinCount++;beep(850,.06)}}
  updateStats();draw();raf=requestAnimationFrame(loop);
 }
+function toggleFullscreen(){
+ const active=gameCard.classList.toggle('fullscreen-fallback');
+ document.body.classList.toggle('fullscreen-active',active);
+ fullscreenBtn.textContent=active?'EXIT FULL SCREEN':'FULL SCREEN';
+ if(running && !paused){lastTime=0;}
+}
+fullscreenBtn.addEventListener('click',toggleFullscreen);
 $('playBtn').addEventListener('click',resetGame);$('howBtn').addEventListener('click',howTo);$('scoresBtn').addEventListener('click',showScores);
 $('pauseBtn').addEventListener('click',()=>{
  if(!running||gameOver)return;
  paused=!paused;
- if(paused){showOverlay('PAUSED','Take a short break. Your run is waiting.',[{label:'RESUME',action:()=>{paused=false;hideOverlay();lastTime=0;raf=requestAnimationFrame(loop)}},{label:'RESTART',secondary:true,action:resetGame}])}
+ if(paused){showOverlay('PAUSED','Take a short break. Your run is waiting.',[{label:'RESUME',action:()=>{paused=false;hideOverlay();lastTime=0;if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}},{label:'RESTART',secondary:true,action:resetGame}])}
  else{hideOverlay();lastTime=0;raf=requestAnimationFrame(loop)}
 });
 $('restartBtn').addEventListener('click',resetGame);$('homeBtn').addEventListener('click',mainMenu);
